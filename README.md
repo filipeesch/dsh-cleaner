@@ -20,7 +20,7 @@ Automatic cleanup starts disabled. Enabling it runs a check immediately, then ch
 
 ## Retention rule
 
-A conversation is eligible when it is in DSH's global archive set and has gone at least the configured number of days without a **user or assistant message**. Tool events, title changes, injected context, and other internal events do not renew the clock. An archived conversation with no messages uses its creation time. Unarchiving removes it from the rule; archiving it again starts a new inactivity clock.
+A conversation is eligible when it is in DSH's global archive set and has gone at least the configured number of days without a **user or assistant message**. Tool events, title changes, injected context, and other internal events do not renew the clock. An archived conversation with no messages uses its creation time. Unarchiving removes it from the rule; if it is archived again, it is judged by the same last-message time.
 
 To keep the page usable with a large archive, the first preview uses DSH's durable projection summary for last activity. When no projection exists, it uses the current JSONL file's mtime as a conservative hint. An automatic deletion re-reads the root log before deleting, so the approved inactivity rule remains authoritative at execution time. The page therefore opens quickly without replaying every archived conversation.
 
@@ -52,7 +52,7 @@ Attachment exclusivity is computed from the logs of **remaining sessions**. An a
 
 ## Automatic versus manual
 
-An automatic run only targets conversations past the retention period. It does not ask for confirmation; the retention period is the warning window. Manual runs re-check the exact previewed selection before deleting; if the selection changed, the operation is refused and the page asks for a fresh preview. The manual **Purge all** action ignores the retention period by design.
+An automatic run only targets archived root conversations past the retention period. No unarchived conversation is ever an automatic target. Subagent descendants of an eligible archived root are included in that root's cascade. An automatic run does not ask for confirmation; the retention period is the warning window. Manual runs re-check the exact previewed selection before deleting; if the selection changed, the operation is refused and the page asks for a fresh preview. The manual **Purge all** action ignores the retention period but still selects archived roots only.
 
 The plugin records compact run history: counts, timings, and error codes for sessions that failed or were skipped. Deleted conversation titles and ids are not written to history; an error entry for a failed or skipped session can include that session's id. Pending metadata cleanup can temporarily hold a deleted session id so an interrupted cleanup can finish. Automatic checks that find no eligible work are not added to history. The Cleaner page shows the most recent runs with their counts and translated error causes.
 
