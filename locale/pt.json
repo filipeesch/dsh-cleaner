@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Cleaner",
+    "description": "Exclui permanentemente conversas arquivadas após um período sem mensagens do usuário ou do assistente, incluindo subagentes. Configure a retenção e a limpeza automática (desligada por padrão) em Configurações → Cleaner; limpezas manuais mostram uma prévia e pedem confirmação. Exclui arquivos reais de sessão e anexos exclusivos dessas sessões; arquivos de projeto, backups, anexos compartilhados e dados de outros plugins são preservados."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Cleaner",
+    "description": "Permanently deletes archived conversations after a period without user or assistant messages, including subagent descendants. Configure retention and automatic cleanup (off by default) in Settings → Cleaner; manual purges preview and confirm. Deletes real session files and attachments exclusive to those sessions; project files, backups, shared attachments, and other plugins’ records are preserved."
+  }
+}

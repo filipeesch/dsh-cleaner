@@ -1,0 +1,5 @@
+# dsh-cleaner profile patch: one loader entry for the Host half.
+# The browser half is discovered from the package's `dsh.client` declaration.
+- insert:
+    - id: dsh-cleaner
+      name: dsh-cleaner
