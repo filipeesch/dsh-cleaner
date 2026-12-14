@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createFixture } from './fixture.js'
 
@@ -353,6 +353,70 @@ test('an automatic check that arrives during a run is deferred until that run en
   } finally {
     fixture.service.deleteTargetData = originalDeleteTargetData
     fixture.service.autoTick = originalAutoTick
+    await cleanup()
+  }
+})
+
+test('a projection summary avoids replaying an archived log and marks attachments unknown', async () => {
+  const { fixture, cleanup } = await createFixture({ now: NOW, sessions: standardSessions(), archived: STANDARD_ARCHIVED })
+  const opened = []
+  const originalOpen = fixture.persistence.open.bind(fixture.persistence)
+  try {
+    fixture.services.sessionProjectionCache = {
+      cachedSnapshot(header) {
+        if (header.id !== 'session-old') return undefined
+        return {
+          values: {
+            title: 'Cached old conversation',
+            timeContext: { lastMessageTime: NOW - 40 * DAY },
+          },
+        }
+      },
+    }
+    fixture.persistence.open = async (id, ...args) => {
+      opened.push(id)
+      return originalOpen(id, ...args)
+    }
+    const preview = await fixture.service.preview('expired')
+    assert.equal(preview.counts.roots, 1)
+    assert.equal(preview.roots[0].title, 'Cached old conversation')
+    assert.equal(opened.includes('session-old'), false, 'the projected root log is not replayed')
+    const record = fixture.service.sessionCache.get('session-old')
+    assert.equal(record.attachmentsKnown, false)
+    assert.deepEqual(record.attachmentIds, [])
+  } finally {
+    fixture.persistence.open = originalOpen
+    await cleanup()
+  }
+})
+
+test('mtime fallback keeps the first preview fast when no projection exists', async () => {
+  const { fixture, cleanup } = await createFixture({ now: NOW, sessions: standardSessions(), archived: STANDARD_ARCHIVED })
+  const opened = []
+  const originalOpen = fixture.persistence.open.bind(fixture.persistence)
+  try {
+    fixture.services.sessionProjectionCache = {
+      cachedSnapshot() { return undefined },
+      cachedPredecessorTitle() { return undefined },
+    }
+    for (const [id, snapshot] of fixture.snapshotById) {
+      const at = id === 'session-old'
+        ? new Date(NOW - 40 * DAY)
+        : new Date(NOW - 5 * DAY)
+      await utimes(snapshot.location.path, at, at)
+    }
+    fixture.persistence.open = async (id, ...args) => {
+      opened.push(id)
+      return originalOpen(id, ...args)
+    }
+    const preview = await fixture.service.preview('expired')
+    assert.equal(preview.counts.roots, 1)
+    assert.equal(preview.roots[0].sessionId, 'session-old')
+    assert.equal(opened.length, 0, 'the fast preview does not replay any archived log')
+    const record = fixture.service.sessionCache.get('session-old')
+    assert.equal(record.attachmentsKnown, false)
+  } finally {
+    fixture.persistence.open = originalOpen
     await cleanup()
   }
 })

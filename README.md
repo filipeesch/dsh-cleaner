@@ -22,6 +22,8 @@ Automatic cleanup starts disabled. Enabling it runs a check immediately, then ch
 
 A conversation is eligible when it is in DSH's global archive set and has gone at least the configured number of days without a **user or assistant message**. Tool events, title changes, injected context, and other internal events do not renew the clock. An archived conversation with no messages uses its creation time. Unarchiving removes it from the rule; archiving it again starts a new inactivity clock.
 
+To keep the page usable with a large archive, the first preview uses DSH's durable projection summary for last activity. When no projection exists, it uses the current JSONL file's mtime as a conservative hint. An automatic deletion re-reads the root log before deleting, so the approved inactivity rule remains authoritative at execution time. The page therefore opens quickly without replaying every archived conversation.
+
 Ordinary forks are independent conversations. They expire on their own archived state and are not included merely because they share a parent. Subagent descendants—sessions whose `origin` is `subagent`—are always included in the deletion of an archived ancestor, at every depth, even when they were never archived individually.
 
 ## What is deleted

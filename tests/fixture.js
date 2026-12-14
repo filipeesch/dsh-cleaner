@@ -194,6 +194,7 @@ export async function createFixture({ sessions = [], archived = [], now = Date.U
     root,
     service,
     store,
+    services,
     persistence,
     workspaceRegistry,
     archiveSet,

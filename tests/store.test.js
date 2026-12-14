@@ -47,11 +47,11 @@ test('session cache and pending cleanup records round-trip', async () => {
     const store = new CleanerStore(root)
     await store.init()
     await store.saveSessionCache(new Map([
-      ['session-a', { revision: 'r1', lastActivity: 123, title: 'A', attachmentIds: ['sha256:aa'] }],
+      ['session-a', { revision: 'r1', lastActivity: 123, title: 'A', attachmentIds: ['sha256:aa'], attachmentsKnown: true }],
     ]))
     const cache = await store.loadSessionCache()
     assert.deepEqual(cache.get('session-a'), {
-      revision: 'r1', lastActivity: 123, title: 'A', attachmentIds: ['sha256:aa'],
+      revision: 'r1', lastActivity: 123, title: 'A', attachmentIds: ['sha256:aa'], attachmentsKnown: true,
     })
 
     await store.savePending({
